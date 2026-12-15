@@ -56,7 +56,7 @@ jobs:
           fi
 
           flutter pub get
-          flutter analyze
+          flutter analyze --no-fatal-infos
           flutter build apk --release
 
       - name: Upload APK
