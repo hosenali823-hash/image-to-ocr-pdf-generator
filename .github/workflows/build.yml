@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
   push:
     paths:
-      - 'image_to_ocr_pdf_generator_v0_6.zip'
+      - 'ocr_pdf_generator_v06_upload.zip'
       - '.github/workflows/build.yml'
 
 permissions:
@@ -32,24 +32,29 @@ jobs:
 
       - name: Extract project ZIP
         run: |
-          mkdir source
-          unzip -q image_to_ocr_pdf_generator_v0_6.zip -d source
+          mkdir -p source
+          unzip -q ocr_pdf_generator_v06_upload.zip -d source
 
       - name: Locate Flutter project
         run: |
-          PROJECT_DIR=$(dirname "$(find source -name pubspec.yaml -print -quit)")
-          if [ -z "$PROJECT_DIR" ] || [ "$PROJECT_DIR" = "." ]; then
+          PUBSPEC=$(find source -name pubspec.yaml -print -quit)
+
+          if [ -z "$PUBSPEC" ]; then
             echo "Flutter project not found"
             exit 1
           fi
+
+          PROJECT_DIR=$(dirname "$PUBSPEC")
           echo "PROJECT_DIR=$PROJECT_DIR" >> $GITHUB_ENV
 
       - name: Build APK
         run: |
           cd "$PROJECT_DIR"
+
           if [ ! -d android ]; then
             flutter create --platforms=android --org com.example .
           fi
+
           flutter pub get
           flutter analyze
           flutter build apk --release
@@ -59,3 +64,4 @@ jobs:
         with:
           name: Image-to-OCR-PDF-Generator-APK
           path: source/**/build/app/outputs/flutter-apk/app-release.apk
+          if-no-files-found: error
