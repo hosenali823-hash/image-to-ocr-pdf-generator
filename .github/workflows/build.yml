@@ -38,12 +38,10 @@ jobs:
       - name: Locate Flutter project
         run: |
           PUBSPEC=$(find source -name pubspec.yaml -print -quit)
-
           if [ -z "$PUBSPEC" ]; then
             echo "Flutter project not found"
             exit 1
           fi
-
           PROJECT_DIR=$(dirname "$PUBSPEC")
           echo "PROJECT_DIR=$PROJECT_DIR" >> $GITHUB_ENV
 
@@ -54,6 +52,21 @@ jobs:
           if [ ! -d android ]; then
             flutter create --platforms=android --org com.example .
           fi
+
+          python3 - <<'PY'
+          from pathlib import Path
+
+          p = Path("android/app/build.gradle.kts")
+          s = p.read_text()
+          old = "minSdk = flutter.minSdkVersion"
+          new = "minSdk = 31"
+
+          if old not in s:
+              raise SystemExit("Could not find minSdk setting")
+
+          p.write_text(s.replace(old, new))
+          print("Minimum Android SDK set to 31")
+          PY
 
           flutter pub get
           flutter analyze --no-fatal-infos
