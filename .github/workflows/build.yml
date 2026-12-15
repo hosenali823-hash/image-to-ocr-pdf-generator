@@ -4,8 +4,11 @@ on:
   workflow_dispatch:
   push:
     paths:
-      - 'image_to_ocr_pdf_generator_v0_5.zip'
+      - 'image_to_ocr_pdf_generator_v0_6.zip'
       - '.github/workflows/build.yml'
+
+permissions:
+  contents: read
 
 jobs:
   build:
@@ -25,15 +28,20 @@ jobs:
         uses: subosito/flutter-action@v2
         with:
           channel: stable
+          cache: true
 
       - name: Extract project ZIP
         run: |
           mkdir source
-          unzip -q image_to_ocr_pdf_generator_v0_5.zip -d source
+          unzip -q image_to_ocr_pdf_generator_v0_6.zip -d source
 
       - name: Locate Flutter project
         run: |
           PROJECT_DIR=$(dirname "$(find source -name pubspec.yaml -print -quit)")
+          if [ -z "$PROJECT_DIR" ] || [ "$PROJECT_DIR" = "." ]; then
+            echo "Flutter project not found"
+            exit 1
+          fi
           echo "PROJECT_DIR=$PROJECT_DIR" >> $GITHUB_ENV
 
       - name: Build APK
